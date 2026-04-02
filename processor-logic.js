@@ -20,7 +20,8 @@ async function processFileInBackground(fileKey) {
     ContentType: 'image/png'
   }));
 
-  return `${process.env.S3_ENDPOINT}/${process.env.S3_BUCKET_NAME}/${resultKey}`;
+  const projectId = 'cwppnsarriptmszzlikj';
+  return `https://${projectId}.supabase.co/storage/v1/object/public/${process.env.S3_BUCKET_NAME}/${resultKey}`;
 }
 
 module.exports = { processFileInBackground };
