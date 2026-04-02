@@ -1,50 +1,34 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image Resizer Pro</title>
-    <style>
-        body { font-family: sans-serif; display: flex; justify-content: center; padding: 50px; background: #f4f4f9; }
-        .card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 400px; }
-        input, button { width: 100%; margin-top: 15px; padding: 10px; border-radius: 5px; border: 1px solid #ccc; }
-        button { background: #007bff; color: white; border: none; cursor: pointer; font-weight: bold; }
-        button:hover { background: #0056b3; }
-        #status { margin-top: 20px; font-size: 0.9em; color: #555; text-align: center; }
-    </style>
-</head>
-<body>
-    <div class="card">
-        <h2>📷 Image Resizer</h2>
-        <input type="file" id="fileInput">
-        <button onclick="uploadFile()">Upload & Resize</button>
-        <div id="status"></div>
-    </div>
+<script>
+  async function uploadFile() {
+    const fileInput = document.getElementById('fileInput');
+    const status = document.getElementById('status');
 
-    <script>
-        async function uploadFile() {
-            const fileInput = document.getElementById('fileInput');
-            const status = document.getElementById('status');
-            
-            if (!fileInput.files[0]) return alert("Please select a file first!");
+    if (!fileInput.files[0]) return alert("Please select a file first!");
 
-            const formData = new FormData();
-            formData.append('file', fileInput.files[0]);
-            formData.append('type', 'resize');
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+    formData.append('type', 'resize');
 
-            status.innerText = "Uploading...";
+    status.innerHTML = "⏳ Uploading and resizing...";
 
-            try {
-                const response = await fetch('https://snapscale.onrender.com/upload', {
-                    method: 'POST',
-                    body: formData
-                });
-                const result = await response.text();
-                status.innerText = "✅ Success: " + result + " Check MinIO results folder!";
-            } catch (err) {
-                status.innerText = "❌ Error: " + err.message;
-            }
-        }
-    </script>
-</body>
-</html>
+    try {
+      const response = await fetch('https://snapscale.onrender.com/upload', {
+        method: 'POST',
+        body: formData
+      });
+      const result = await response.json();
+
+      status.innerHTML = `
+        ✅ Done! Here is your resized image:<br><br>
+        <img src="${result.url}" style="max-width:100%; border-radius:8px;"><br><br>
+        <a href="${result.url}" download="resized.png" 
+           style="background:#007bff; color:white; padding:10px 20px; 
+                  border-radius:5px; text-decoration:none;">
+          ⬇️ Download Image
+        </a>
+      `;
+    } catch (err) {
+      status.innerHTML = "❌ Error: " + err.message;
+    }
+  }
+</script>
