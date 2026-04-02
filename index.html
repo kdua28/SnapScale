@@ -1,34 +1,144 @@
-<script>
-  async function uploadFile() {
-    const fileInput = document.getElementById('fileInput');
-    const status = document.getElementById('status');
-
-    if (!fileInput.files[0]) return alert("Please select a file first!");
-
-    const formData = new FormData();
-    formData.append('file', fileInput.files[0]);
-    formData.append('type', 'resize');
-
-    status.innerHTML = "⏳ Uploading and resizing...";
-
-    try {
-      const response = await fetch('https://snapscale.onrender.com/upload', {
-        method: 'POST',
-        body: formData
-      });
-      const result = await response.json();
-
-      status.innerHTML = `
-        ✅ Done! Here is your resized image:<br><br>
-        <img src="${result.url}" style="max-width:100%; border-radius:8px;"><br><br>
-        <a href="${result.url}" download="resized.png" 
-           style="background:#007bff; color:white; padding:10px 20px; 
-                  border-radius:5px; text-decoration:none;">
-          ⬇️ Download Image
-        </a>
-      `;
-    } catch (err) {
-      status.innerHTML = "❌ Error: " + err.message;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SnapScale - Image Resizer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
-  }
-</script>
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    h1 {
+      font-size: 28px;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 30px;
+    }
+    .upload-area {
+      border: 2px dashed #ccc;
+      border-radius: 12px;
+      padding: 30px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 20px;
+    }
+    .upload-area:hover { border-color: #667eea; background: #f8f7ff; }
+    .upload-area input { display: none; }
+    .upload-icon { font-size: 40px; margin-bottom: 10px; }
+    .upload-text { color: #555; font-size: 14px; }
+    .file-name { color: #667eea; font-weight: 600; margin-top: 8px; font-size: 14px; }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    #status { margin-top: 24px; text-align: center; }
+    .result-img {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      border: 1px solid #eee;
+    }
+    .download-btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: #28a745;
+      color: white;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .loading { color: #667eea; font-weight: 500; }
+    .error { color: #e74c3c; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>⚡ SnapScale</h1>
+    <p class="subtitle">Upload an image and get it resized instantly</p>
+
+    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+      <div class="upload-icon">🖼️</div>
+      <div class="upload-text">Click to choose an image</div>
+      <div class="file-name" id="fileName">No file chosen</div>
+      <input type="file" id="fileInput" accept="image/*" onchange="updateFileName()">
+    </div>
+
+    <button onclick="uploadFile()" id="uploadBtn">Upload & Resize</button>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    function updateFileName() {
+      const input = document.getElementById('fileInput');
+      const label = document.getElementById('fileName');
+      label.textContent = input.files[0] ? input.files[0].name : 'No file chosen';
+    }
+
+    async function uploadFile() {
+      const fileInput = document.getElementById('fileInput');
+      const status = document.getElementById('status');
+      const btn = document.getElementById('uploadBtn');
+
+      if (!fileInput.files[0]) return alert("Please select an image first!");
+
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      formData.append('type', 'resize');
+
+      btn.disabled = true;
+      btn.textContent = 'Processing...';
+      status.innerHTML = '<p class="loading">⏳ Uploading and resizing your image...</p>';
+
+      try {
+        const response = await fetch('https://snapscale.onrender.com/upload', {
+          method: 'POST',
+          body: formData
+        });
+        const result = await response.json();
+
+        status.innerHTML = `
+          <p style="color:#28a745; font-weight:600; margin-bottom:16px;">✅ Done! Your resized image:</p>
+          <img src="${result.url}" class="result-img">
+          <a href="${result.url}" download="resized.png" class="download-btn">⬇️ Download Image</a>
+        `;
+      } catch (err) {
+        status.innerHTML = `<p class="error">❌ Error: ${err.message}</p>`;
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Upload & Resize';
+    }
+  </script>
+</body>
+</html>
